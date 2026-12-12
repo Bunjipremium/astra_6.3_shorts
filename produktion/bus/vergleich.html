@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point Roberts · Drei Tonfassungen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122e2a;background:#f4f2e9;font-family:system-ui,sans-serif}
+main{width:min(920px,92vw);margin:0 auto;min-height:100svh;display:grid;grid-template-columns: minmax(0,40fr) minmax(0,55fr);align-items:center;gap:6%}
+video{display:block;width:100%;aspect-ratio:9/16;background:#0a2328;box-shadow:0 12px 40px #223a3329}
+small{font-size:.77rem;letter-spacing:.13em;font-weight:720;color:#396a60}h1{font:700 clamp(38px,5vw,62px)/1.01 Georgia,serif;letter-spacing:-.043em;margin:.4em 0}
+p{font-size:1.04rem;line-height:1.48;max-width:45ch;margin:12px 0 25px}
+button,input{cursor:pointer;accent-color:#e5a317}button{background:none;color:inherit;border:1px solid #b1c0b9;font:inherit;border-radius:4px;padding:13px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid #d45222;outline-offset:3px}
+#versions{display:grid;gap:8px}#versions button{display:flex;align-items:center;text-align:left;gap:16px}
+#versions b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dfdfcf;color:#193c34}
+#versions button[aria-pressed=true]{background:#102e2a;color:#fff;border-color:#102e2a}
+#versions button[aria-pressed=true] b{background:#ffca44}#versions span{font-size:.85rem;font-weight:400;display:block;margin-top:3px}
+.controls{display:flex;gap:10px;margin-top:17px}#play{background:#ffca44;color:#0f302a;border:0;flex:1}
+.seek{display:flex;align-items:center;gap:15px;margin-top:16px}.seek input{min-width:0;flex:1}.seek output{font-size:.9rem;font-variant-numeric:tabular-nums}
+#info{font-size:.83rem;color:#436458;margin:14px 0;min-height:2.6em}
+@media(max-width:680px){main{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:14px 0}
+section{width:100%}video{height:44svh;width:auto;max-width:100%}small{display:block;text-align:center}h1{font-size:24px;text-align:center}p.lead{display:none}
+#versions{grid-template-columns:1fr 1fr 1fr;gap:5px}#versions button{flex-direction:column;text-align:center;gap:5px;font-size:.81rem;padding:8px 3px}
+#versions span{font-size:.74rem}#versions b{width:25px;height:25px}#info{margin:9px 0;font-size:.78rem}button{padding:10px}.controls,.seek{margin-top:11px}}
+</style>
+<main>
+<video id="film" playsinline muted preload="auto" aria-label="Die Schulbusfahrt von Point Roberts nach Blaine mit eingebrannten Untertiteln" src="data:video/mp4;base64,@@FILM@@"></video>
+<section><small>PILOT 02 &nbsp; / &nbsp; POINT ROBERTS</small><h1>Viermal über<br>die Grenze.</h1>
+<p class="lead">Schalte beim Abspielen zwischen A und B um, um die Stimmen zu vergleichen. Bei B und C hörst du den Unterschied mit und ohne Musik.</p>
+<div id="versions" role="group" aria-label="Tonfassung auswählen">
+<button aria-pressed="false"><b>A</b><div>Stimme 1<span>Nur Geräusche</span></div></button>
+<button aria-pressed="true"><b>B</b><div>Stimme 2<span>Nur Geräusche</span></div></button>
+<button aria-pressed="false"><b>C</b><div>Stimme 2<span>Mit Musik</span></div></button>
+</div>
+<div class="seek"><input type="range" min="0" max="18" step=".01" value="0" aria-label="Abspielposition"><output>0,0 / 18 s</output></div>
+<div class="controls"><button id="play">Abspielen</button><button id="restart">Von vorn</button></div>
+<p id="info" role="status">KI-Stimmen von Supertonic 3. Alle drei Varianten haben dieselbe Bildspur und sind auf vergleichbare Lautheit gemischt.</p>
+</section></main>
+<script>
+const data=['@@MIX_A@@','@@MIX_B@@','@@MIX_C@@']
+const film=document.querySelector('video'),choices=[...document.querySelectorAll('#versions button')],slider=document.querySelector('input'),out=document.querySelector('output'),play=document.querySelector('#play')
+let active=1,ctx,sources=[],buffers,gains=[],epoch=0,preparing=false
+function stopAudio(){for(const src of sources)src.stop();sources=[]}
+function sync(){
+ stopAudio()
+ if(!buffers||film.paused||film.seeking||film.ended||film.readyState<3)return
+ const when=ctx.currentTime,offset=film.currentTime
+ epoch=when-offset
+ sources=buffers.map((b,i)=>{const s=ctx.createBufferSource();s.buffer=b;s.connect(gains[i]);s.start(when,offset);return s})
+}
+function choose(n){
+ active=n
+ choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
+ gains.forEach((g,i)=>g.gain.setTargetAtTime(i===n?1:0,ctx.currentTime,.009))
+}
+choices.forEach((b,i)=>b.onclick=()=>choose(i))
+async function start(){
+ if(preparing)return
+ preparing=true
+ try{
+ if(!ctx){ctx=new AudioContext();gains=choices.map(()=>{let g=ctx.createGain();g.connect(ctx.destination);return g});choose(active)}
+ await ctx.resume()
+ if(!buffers)buffers=await Promise.all(data.map(s=>ctx.decodeAudioData(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer)))
+ if(film.ended||film.currentTime>=17.99)film.currentTime=0
+ await film.play()
+ }catch(e){document.getElementById('info').textContent='Bitte öffne die heruntergeladene HTML-Datei in einem aktuellen Browser, der H.264 und Web Audio unterstützt.'}
+ finally{preparing=false}
+}
+film.onplaying=()=>{play.textContent='Pause';sync()}
+film.onseeking=film.onwaiting=stopAudio
+film.onseeked=sync
+film.onpause=film.onended=()=>{stopAudio();play.textContent='Abspielen'}
+film.ontimeupdate=()=>{slider.value=film.currentTime;out.textContent=film.currentTime.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' / 18 s'
+ if(sources.length&&Math.abs(ctx.currentTime-epoch-film.currentTime)>.075)sync()}
+slider.oninput=()=>film.currentTime=Number(slider.value)
+play.onclick=film.onclick=()=>film.paused?start():film.pause()
+document.getElementById('restart').onclick=()=>{film.currentTime=0;start()}
+document.addEventListener('keydown',e=>{if('abcABC'.includes(e.key)&&!e.ctrlKey&&!e.metaKey)choose('abc'.indexOf(e.key.toLowerCase()))})
+</script>
+</html>
