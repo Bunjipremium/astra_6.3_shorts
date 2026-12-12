@@ -6,11 +6,11 @@ Redaktions- und Produktionsarchiv für kurze deutschsprachige Filme über Wissen
 
 ## Arbeitsbereiche
 
-- `recherche/` sammelt datierte Marktbeobachtungen, Quellen und Vergleiche.
-- `piloten/` hält pro Versuch die Frage, das Material und die Entscheidung fest.
-- `redaktion/` dokumentiert die Arbeitsweise und Qualitätskriterien.
+- [Recherche](recherche/2026-12/kanalvergleich.md) sammelt datierte Marktbeobachtungen, Quellen und Vergleiche.
+- [Pilot 01](piloten/01-diomedes/README.md) hält pro Versuch die Frage, das Material und die Entscheidung fest.
+- [Redaktion](redaktion/best-practices.md) dokumentiert die Arbeitsweise und Qualitätskriterien.
 - `produktion/` enthält wiederverwendbare Werkzeuge für Bild, Stimme und Ton.
-- `auswertung/` trennt öffentlich sichtbare Zahlen von eigenen Messungen.
+- [Auswertung](auswertung/README.md) trennt öffentlich sichtbare Zahlen von eigenen Messungen.
 
 ## Vorgehen
 
