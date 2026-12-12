@@ -1,0 +1,13 @@
+.cache/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+output/*
+!output/phantomstau.mp4
+!output/cover.jpg
+!output/phantomstau.de.srt
+!output/vergleich.jpg
+!output/einstieg-a.mp4
+!output/einstieg-b.mp4
+.ruff_cache/
